@@ -14,34 +14,45 @@
  * */
 #include <stdio.h>
 #include <stdlib.h>
+#include <limits.h>
 
-int count_divisors(int n) {
-  int c = -1;
-  for (int j = 1; j < n; j++) {
-    if (n % j == 0) c++;
-  }
-  return c;
-}
-int *find_divisors(int n) {
-  int c = count_divisors(n);
-  int k = 0;
-  int *d = malloc(sizeof(int) * c);
-  for (int j = 1; j < n; j++) {
+/* struct for saving divisors */
+typedef struct divisors{
+  long int *d;
+  size_t count;
+} divisors;
+
+/* function to find divisors, using malloc to allocate memory on a int *. */
+struct divisors *find_divisors(long int n) {
+  divisors *div = malloc(sizeof(divisors));
+  div->d = malloc((n-1) * sizeof(long int));
+  div->count = 0;
+  for (long int j = 1; j < n; j++) {
     if (n % j == 0) {
-        d[k] = j;
-        k++;
+        div->d[div->count] = j;
+        div->count++;
       }
     }
-    d[k+1] = 0; // set null term
-  return d;
+  return div;
 }
 
-int sum_divisors(int *d) {
-
+/* function to sum each divisor of a number contained in the struct *div */
+long int sum_divisors(divisors *div) {
+  long int sum = 0;
+  for (size_t i = 0; i < div->count; i++) {
+    sum += div->d[i];
+  }
+  return sum;
 }
+
 int main(void) {
-  int n = 28;
-  int *d = find_divisors(n);
-  printf("\n");
+  long int n = 13743869182;
+  divisors *div = find_divisors(n);
+  long int s = sum_divisors(div);
+  if (s == n) {
+    printf("Whoooooa! %lu it's a perfect number.\n", n);
+  } else {
+    printf("Nope. Your number [%lu] is almost perfect, but... no!\n", n);
+  }
   return 0;
 }
